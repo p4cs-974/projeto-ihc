@@ -162,6 +162,10 @@ button.lv:hover{box-shadow:inset 0 0 0 1.5px var(--line2)}
 .pvg .pv{width:min(100%,calc((100cqh - 48px) * 16 / 9));align-self:center}
 .pvg .pv:first-child{justify-self:end}
 .pvg .pv:last-child{justify-self:start}
+/* lote de um vídeo só: uma prévia, centralizada e maior */
+.pvg.one{grid-template-columns:1fr}
+.pvg.one .pv{justify-self:center;width:min(100%,calc((100cqh - 48px) * 16 / 9),880px)}
+.pvg.one #pv1{display:none}
 .pv{position:relative;aspect-ratio:16/9;border-radius:24px;overflow:hidden;box-shadow:0 0 0 2px var(--c,transparent);background:var(--s1);transition:box-shadow .4s}
 .pv img,.pv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pv video{background:#000}
@@ -1174,6 +1178,7 @@ document.addEventListener('mouseover',e=>{
 });
 function addMk(h,pop){if(S.tela===3&&!document.getElementById('mk-'+h.id))$('#tr-hl').insertAdjacentHTML('beforeend',mk(h,pop))}
 function buildTracks(){
+  $('.pvg').classList.toggle('one',V.length===1);
   const tot=total();let acc=0;
   $('#tr-hl').innerHTML=V.map(v=>{const x=acc/tot*100;acc+=v.dur;return `<i class="div" style="left:${x}%"></i>`}).join('')+batchDone().map(h=>mk(h)).join('');
   $('#tr-vid').innerHTML=V.map((v,k)=>`<div class="seg" style="flex:${v.dur};--c:${v.c}" title="${esc(label(v))}"><i id="sf${v.i}"></i><span>${k+1}</span></div>`).join('');
