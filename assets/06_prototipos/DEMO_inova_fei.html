@@ -979,7 +979,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMedia()
 // relógio é o próprio vídeo. Fora dela, as prévias são descartadas e o progresso segue em segundo plano no mesmo
 // ritmo; ao voltar, cada prévia retoma do primeiro lance ainda não encontrado.
 // dismissed: o usuário encerrou a análise concluída; os lances e o "já analisado" continuam valendo
-const A={dismissed:false,state:'idle',slots:[null,null],last:[null,null],gen:0,raf:0};
+const A={dismissed:false,state:'idle',slots:[null,null],last:[null,null],gen:0,raf:0,sideAt:0};
 // progresso linear por partes no tempo tocado, passando pela posição de cada anotação quando ela é revelada
 function knots(v,segs){
   let T=0;const k=[[0,0]];
@@ -1113,6 +1113,8 @@ function tick(){
   A.slots.forEach(l=>{if(!l)return;advance(l);if(l.ph==='done'){l.v.st='pronto';A.slots[l.s]=null}});
   fill();
   if(S.tela===3)paintT3();
+  // na Análise o relógio é o rAF; a barra lateral acompanha no mesmo ritmo do segundo plano
+  const now=performance.now();if(now-A.sideAt>=250){A.sideAt=now;paintSide()}
   A.raf=A.state==='running'?requestAnimationFrame(tick):0;
 }
 // fila única: cada lado continua o vídeo que já é dele; livre, pega o próximo da fila, seja qual for a posição
@@ -1221,7 +1223,8 @@ function paintSide(){
   a.classList.toggle('locked',idle);
   // não usa aria-disabled: o clique continua valendo e abre o aviso
   idle?a.setAttribute('aria-label','Análise, bloqueada até iniciar uma análise'):a.removeAttribute('aria-label');
-  const sp=$('#sp');sp.hidden=idle||S.tela===3;
+  // o resumo fica em todas as telas, inclusive na Análise, para não sumir ao trocar de tela
+  const sp=$('#sp');sp.hidden=idle;
   $('#sp-ok').hidden=sp.hidden||A.state!=='done';
   // celular: o resumo do progresso aparece na barra superior
   const mb=$('#mb-st');mb.hidden=sp.hidden;$('#mb-ok').hidden=$('#sp-ok').hidden;
